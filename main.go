@@ -2,18 +2,16 @@ package main
 
 import (
 	"ai-backend/config"
-	"ai-backend/provider"
-	"fmt"
+	"ai-backend/routes"
+	"log"
+	"net/http"
 )
 
 func main() {
 	cfg := config.LoadConfig()
+	http.HandleFunc("/chat", routes.ChatHandler(cfg.GroqAPIKey))
 
-	prompt := "explain LLM model under 200 words"
-	ans, err := provider.CallGroq(prompt, cfg.GroqAPIKey)
-	if err != nil {
-		fmt.Println(err)
-	}
-	fmt.Println(ans)
+	log.Println("Server running on :8080")
+	log.Fatal(http.ListenAndServe(":8080", nil))
 
 }
