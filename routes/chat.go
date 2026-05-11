@@ -31,17 +31,13 @@ func ChatHandler(apiKey string) http.HandlerFunc {
 
 		if req.Prompt == "" {
 			http.Error(w, "prompt required", http.StatusBadRequest)
+			return
 		}
 
-		res, err := provider.CallGroq(req.Prompt, apiKey)
+		err := provider.CallGroqStream(req.Prompt, apiKey, w)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(ChatResponse{
-			Response: res,
-		})
 	}
 }
